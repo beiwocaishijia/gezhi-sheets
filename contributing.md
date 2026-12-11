@@ -7,14 +7,15 @@ When contributing to this repository, please follow the following process
 1. Create a fork of this repo
 2. Create a branch named according to what you are developing (new-feature, fix-issue)
 3. Make your changes
-4. Create a Pull Request (PR) against origin:dev branch (origin:master)
+4. Create a Pull Request (PR) against the `main` branch.
 5. Comment your PR explaining your changes, if it resolves an issue or adds a feature, also modify documentation accordingly if necessary.
 6. Wait for yout PR to be reviewed and approved
 
 ## Steps to run the project locally after forking the repository.
 
-Open [http://localhost:8000](http://localhost:8000/) in your browser, or check the devServer settings in webpack.config.js if the port is different.
-Alternatively, you can change the port in the webpack.config.js file.
+On Windows with Node.js 22.13 or newer, run `npm ci` followed by `npm run dev` and open [http://127.0.0.1:8001](http://127.0.0.1:8001/). Set the `PORT` environment variable if another service occupies that port. Run `npm run build:all` to build the local app and static demo.
+
+Before opening a PR, run `npm run lint`, `npm test` and `npm run test:browser`. Install the browser first with `npx playwright install chromium --only-shell`. Tests use isolated data and simulated model responses. See [experience and release documentation](docs/EXPERIENCE.md) for portable builds and static hosting.
 
 # Code of Conduct
 

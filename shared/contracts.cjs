@@ -90,6 +90,7 @@ const Action = z.discriminatedUnion('type', [
         .strict(),
 ]);
 const Result = z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('report'), title: z.string().min(1).max(100), chart: z.enum(['bar', 'line']).default('bar'), query: Query }).strict(),
     z
         .object({
             kind: z.literal('fill'),
@@ -116,7 +117,7 @@ const Result = z.discriminatedUnion('kind', [
 ]);
 const JobRequest = z
     .object({
-        kind: z.enum(['fill', 'table', 'clean', 'ask', 'formula', 'operate']),
+        kind: z.enum(['fill', 'table', 'clean', 'ask', 'formula', 'operate', 'report']),
         cleanMode: z.enum(['normalize', 'split', 'missing', 'duplicates']).default('normalize'),
         providerId: ProviderId,
         model: z.string().min(1).max(180),

@@ -1,5 +1,6 @@
 const path = require('node:path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const webpack = require('webpack');
 module.exports = {
     mode: 'production',
     entry: './app/main.js',
@@ -11,6 +12,9 @@ module.exports = {
             { test: /\.(woff2?|ttf|eot|svg)$/, type: 'asset/resource' },
         ],
     },
-    plugins: [new HtmlWebpackPlugin({ template: './app/index.html', favicon: './docs/assets/logo.svg' })],
+    plugins: [
+        new webpack.DefinePlugin({ __GEZHI_DEMO__: 'false' }),
+        new HtmlWebpackPlugin({ template: './app/index.html', favicon: './docs/assets/logo.svg' }),
+    ],
     performance: { hints: false },
 };

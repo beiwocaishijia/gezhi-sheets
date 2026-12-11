@@ -3,7 +3,10 @@ import '../src/jspreadsheet.css';
 import 'jsuites/dist/jsuites.css';
 import './style.css';
 import brandLogo from '../docs/assets/logo.svg';
-import { api } from './api.js';
+import { api, DEMO, subscribeJob } from './api.js';
+import { showReport } from './report-view.js';
+import { mountExperience } from './experience.js';
+import './experience.css';
 import { newBook, newSheet, sampleBook, readFile, convertImport, exportExcel, exportCsv } from './files.js';
 import { makePreview } from './preview.js';
 import formulas from '../shared/formula.cjs';
@@ -31,7 +34,14 @@ jspreadsheet.setDictionary({
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const $ = (selector) => document.querySelector(selector);
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const preferenceKey = (key) => (DEMO ? 'gezhi-demo-' + key : key);
 const tasks = {
+    report: {
+        title: '分析报告',
+        eyebrow: '把数字变成可分享的结论',
+        description: '说出要比较的维度和指标，生成图表、计算规则与报告。支持 PNG 和 HTML 导出。',
+        instruction: '按类别汇总金额，从高到低列出前五名，生成柱状图报告。',
+    },
     fill: {
         title: '批量填列',
         eyebrow: '从内容到信息',
@@ -216,7 +226,8 @@ async function ensureSaved() {
     if (state.dirty && !state.saveError) return ensureSaved();
 }
 function saveStatus(message) {
-    $('#save-status').textContent = message || (state.saveError ? '保存失败 · 点击重试' : state.dirty ? '有未保存修改' : '已保存到本机');
+    $('#save-status').textContent =
+        message || (state.saveError ? '保存失败 · 点击重试' : state.dirty ? '有未保存修改' : DEMO ? '示例已保存到浏览器' : '已保存到本机');
     $('#save-status').classList.toggle('save-error', !!state.saveError);
 }
 function renderHistory() {
@@ -416,7 +427,7 @@ async function loadBook(book) {
     state.stream?.close();
     state.stream = null;
     state.book = book;
-    localStorage.setItem('ce-lab-last-book', book.id);
+    localStorage.setItem(preferenceKey('ce-lab-last-book'), book.id);
     state.journal = [];
     state.future = [];
     state.last = clone(book);
@@ -447,25 +458,25 @@ async function createBook(book) {
 }
 function modelChoice() {
     try {
-        return JSON.parse(localStorage.getItem('ce-lab-choice') || '{}');
+        return JSON.parse(localStorage.getItem(preferenceKey('ce-lab-choice')) || '{}');
     } catch {
         return {};
     }
 }
 function rememberChoice() {
-    localStorage.setItem('ce-lab-choice', JSON.stringify({ provider: state.provider, model: state.model }));
+    localStorage.setItem(preferenceKey('ce-lab-choice'), JSON.stringify({ provider: state.provider, model: state.model }));
     let models = {};
     try {
-        models = JSON.parse(localStorage.getItem('ce-lab-models') || '{}');
+        models = JSON.parse(localStorage.getItem(preferenceKey('ce-lab-models')) || '{}');
     } catch {
         /* Start a fresh preference map. */
     }
     models[state.provider] = state.model;
-    localStorage.setItem('ce-lab-models', JSON.stringify(models));
+    localStorage.setItem(preferenceKey('ce-lab-models'), JSON.stringify(models));
 }
 function lastModel(provider) {
     try {
-        return JSON.parse(localStorage.getItem('ce-lab-models') || '{}')[provider];
+        return JSON.parse(localStorage.getItem(preferenceKey('ce-lab-models')) || '{}')[provider];
     } catch {
         return null;
     }
@@ -728,22 +739,25 @@ async function generate() {
 }
 function watchJob(id) {
     state.stream?.close();
-    state.stream = new EventSource('/api/ai/jobs/' + id + '/events');
-    state.stream.onmessage = (e) => {
-        const job = JSON.parse(e.data);
-        state.job = job;
-        if (state.pending) state.pending.job = job;
-        if (!['queued', 'running'].includes(job.status)) {
-            state.stream.close();
-            state.stream = null;
+    state.stream = subscribeJob(
+        id,
+        (job) => {
+            const justFinished = state.job?.status !== job.status && ['completed', 'failed'].includes(job.status);
+            state.job = job;
+            if (state.pending) state.pending.job = job;
+            if (!['queued', 'running'].includes(job.status)) {
+                state.stream?.close();
+                state.stream = null;
+            }
+            refreshModelUI();
+            renderResult();
+            if (justFinished) $('#result').scrollIntoView({ block: 'start', behavior: 'smooth' });
+        },
+        () => {
+            const progress = $('#job-progress');
+            if (progress) progress.textContent = '连接中断，正在重新连接…';
         }
-        refreshModelUI();
-        renderResult();
-    };
-    state.stream.onerror = () => {
-        const progress = $('#job-progress');
-        if (progress) progress.textContent = '连接中断，正在重新连接本地服务…';
-    };
+    );
 }
 function pendingPreview() {
     const p = state.pending;
@@ -824,6 +838,21 @@ function renderResult() {
         )}</p><p class="help">依据：${escape(
             result.citations.map((id) => '第 ' + (Number(id.slice(1)) + 1) + ' 行').join('、') || '未标注具体行，请结合原文检查'
         )}</p></div>`;
+        return;
+    }
+    if (result.kind === 'report') {
+        host.innerHTML =
+            '<div class="report-result"><span class="small-label">程序计算 · 可核对的报告</span><h3>' +
+            escape(result.title) +
+            '</h3><p>' +
+            escape(result.insights[0]) +
+            '</p><div class="report-mini-metrics">' +
+            result.metrics
+                .slice(0, 3)
+                .map((m) => '<div><span>' + escape(m.label) + '</span><strong>' + escape(m.value ?? '—') + '</strong></div>')
+                .join('') +
+            '</div><button class="primary" id="view-report">查看并导出报告</button><p class="help">报告保留生成时的数据快照，不修改原表。</p></div>';
+        $('#view-report').onclick = () => showReport(result, modal, (e) => toast(e.message, true));
         return;
     }
     if (result.kind === 'statistics') {
@@ -1256,6 +1285,68 @@ function bind() {
         }
     });
 }
+
+function experienceContext() {
+    return {
+        modal,
+        toast,
+        ensureSaved: async () => {
+            changed();
+            await ensureSaved();
+        },
+        createBook,
+        book: () => clone(state.book),
+        selection: () => (state.selection ? [...state.selection] : null),
+        model: () => ({ providerId: state.provider, model: $('#model').value.trim(), configured: !!state.providers.configs[state.provider]?.configured }),
+        task: () => ({
+            kind: state.kind,
+            instruction: $('#instruction').value.trim(),
+            fields:
+                state.kind === 'fill' || (state.kind === 'clean' && $('#preset').value === 'split')
+                    ? $('#fields')
+                          .value.split(/[,，\n]/)
+                          .map((v) => v.trim())
+                          .filter(Boolean)
+                    : [],
+            cleanMode: state.kind === 'clean' ? $('#preset').value : 'normalize',
+            targets: [],
+        }),
+        selectTask: (kind, options = {}) => {
+            state.kind = kind;
+            state.pending = null;
+            state.job = null;
+            renderTask();
+            $('#scope').value = 'all';
+            if (options.instruction) $('#instruction').value = options.instruction;
+            if (options.text) $('#pasted-text').value = options.text;
+            renderScope();
+        },
+        apply: async (next, base) => {
+            changed();
+            await ensureSaved();
+            if (state.book.id !== base.id || state.book.revision !== base.revision || content(state.book) !== content(base))
+                throw new Error('表格已经修改，流程预览已过期，请重新生成。');
+            const before = clone(state.book),
+                saved = await api('/workbooks/' + next.id, 'PUT', next);
+            state.book = saved;
+            state.journal.push(before);
+            if (state.journal.length > 30) state.journal.shift();
+            state.future = [];
+            state.serial++;
+            state.last = clone(saved);
+            state.dirty = false;
+            state.pending = null;
+            state.job = null;
+            await renderGrid();
+            renderTabs();
+            renderHistory();
+            renderResult();
+            saveStatus();
+            toast('流程已应用，可一次撤销全部步骤');
+        },
+    };
+}
+
 async function start() {
     $(
         '#app'
@@ -1267,11 +1358,14 @@ async function start() {
     state.model = choice.model || '';
     await refreshProviders();
     state.books = await api('/workbooks');
-    const lastBookId = localStorage.getItem('ce-lab-last-book');
+    const lastBookId = localStorage.getItem(preferenceKey('ce-lab-last-book'));
     const lastBook = state.books.find((b) => b.id === lastBookId) || state.books[0];
     const book = lastBook ? await api('/workbooks/' + lastBook.id) : await api('/workbooks', 'POST', newBook());
     await loadBook(book);
     await refreshBooks();
+    mountExperience(experienceContext());
+    refreshModelUI();
+    fitGrid();
 }
 start().catch((e) => {
     const app = $('#app');

@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const webpack = require('webpack');
+const express = require('express');
 const middleware = require('webpack-dev-middleware');
 const { createApp } = require('../server/app.cjs');
 const { sse } = require('../test-ai/helpers.cjs');
@@ -17,6 +18,25 @@ async function mockFetch(url, options) {
     if (ctx.task.includes('失败一次') && !failed.has(ctx.task)) {
         failed.add(ctx.task);
         return Response.json({ choices: [{ message: { content: 'invalid JSON' } }] });
+    }
+    if (system.includes('"kind":"report"')) {
+        const group = ctx.columns.find((c) => /供应商|供货/.test(c.title))?.index ?? 0;
+        const amount = ctx.columns.find((c) => /计算结果|金额/.test(c.title))?.index ?? 1;
+        return sse({
+            kind: 'report',
+            title: '采购分析报告',
+            chart: 'bar',
+            query: {
+                filters: [],
+                groupBy: [group],
+                aggregates: [
+                    { op: 'sum', column: amount, name: '采购金额' },
+                    { op: 'count', name: '订单数' },
+                ],
+                orderBy: { field: '采购金额', direction: 'desc' },
+                limit: 5,
+            },
+        });
     }
     if (system.includes('统计由程序执行'))
         return sse(
@@ -61,24 +81,41 @@ async function mockFetch(url, options) {
     if (system.includes('"kind":"clean"'))
         return sse({
             kind: 'clean',
-            suggestions: ctx.rows
-                .slice(0, 2)
-                .map((r, i) => ({
-                    rowId: r.rowId,
-                    column: ctx.columns[0].index,
-                    value: '统一名称',
-                    reason: i ? '疑似与第1行重复，请人工确认' : '疑似与第2行重复，请人工确认',
-                })),
+            suggestions: ctx.rows.slice(0, 2).map((r, i) => ({
+                rowId: r.rowId,
+                column: ctx.columns[0].index,
+                value: '统一名称',
+                reason: i ? '疑似与第1行重复，请人工确认' : '疑似与第2行重复，请人工确认',
+            })),
         });
     if (system.includes('"kind":"formula"'))
         return sse(
             ctx.task.includes('解释')
                 ? { kind: 'formula', explanation: '这是数量乘以单价的计算。' }
-                : { kind: 'formula', formula: '=B1*C1', explanation: '数量乘以单价，逐行填充。' }
+                : {
+                      kind: 'formula',
+                      formula:
+                          '=' +
+                          (ctx.columns.find((c) => /数量/.test(c.title))?.letter || 'B') +
+                          ctx.firstRow +
+                          '*' +
+                          (ctx.columns.find((c) => /单价/.test(c.title))?.letter || 'C') +
+                          ctx.firstRow,
+                      explanation: '数量乘以单价，逐行填充。',
+                  }
         );
     if (system.includes('"kind":"operations"')) {
         if (ctx.task.includes('含糊')) return sse({ kind: 'clarify', question: '要按哪一列排序？' });
-        const actions = ctx.task.includes('新增空白行')
+        const actions = ctx.task.includes('待跟进')
+            ? [
+                  {
+                      type: 'highlight',
+                      filters: [{ column: ctx.columns.find((c) => c.title === '跟进状态').index, op: 'eq', value: '待跟进' }],
+                      columns: [ctx.columns.find((c) => c.title === '跟进状态').index],
+                      color: 'yellow',
+                  },
+              ]
+            : ctx.task.includes('新增空白行')
             ? [{ type: 'appendRows', rows: [ctx.columns.map(() => null), ctx.columns.map(() => null)] }]
             : ctx.task.includes('条件填值')
             ? [{ type: 'fillCells', filters: [{ column: 1, op: 'gt', value: 6 }], columns: [0], value: '已处理' }]
@@ -98,6 +135,7 @@ async function main() {
         fetchImpl: mockFetch,
         crypt: async (s, decrypt) => (decrypt ? Buffer.from(s, 'base64').toString() : Buffer.from(s).toString('base64')),
     });
+    app.use('/demo', express.static(path.resolve(__dirname, '../demo-dist')));
     const config = { ...require('../webpack.app.config.cjs'), mode: 'development' };
     app.use(middleware(webpack(config), { publicPath: '/', stats: 'errors-only' }));
     app.listen(8003, '127.0.0.1', () => console.log('格知 AI isolated browser-test server (simulated providers)'));
