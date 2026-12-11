@@ -27,9 +27,11 @@ async function main() {
     }
     try {
         const quote = (s) => "'" + s.replaceAll("'", "''") + "'";
-        const command = `$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; Expand-Archive -LiteralPath ${quote(
+        // Windows PowerShell may inherit PowerShell 7's Archive module on CI.
+        // Use the .NET Framework-compatible two-argument overload directly.
+        const command = `$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory(${quote(
             zip
-        )} -DestinationPath ${quote(dir)}`;
+        )}, ${quote(dir)})`;
         const extracted = spawnSync(
             'powershell.exe',
             ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(command, 'utf16le').toString('base64')],
