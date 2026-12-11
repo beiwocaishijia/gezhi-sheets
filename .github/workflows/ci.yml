@@ -1,0 +1,30 @@
+name: Checks
+on:
+  push:
+    branches: [main, master, 'codex/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build:all
+      - run: npx playwright install chromium --only-shell
+      - run: npm run test:browser
+      - run: node scripts/package-windows.cjs
+      - run: node scripts/smoke-package.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable
+          path: |
+            release/*.zip
+            release/*.sha256

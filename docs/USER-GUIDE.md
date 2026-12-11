@@ -2,7 +2,9 @@
 
 ## 开始使用
 
-1. 在项目目录运行 `npm ci`、`npm run dev`，打开 <http://127.0.0.1:8001>。生产方式为 `npm run build:app` 后 `npm start`。
+下载 Windows 便携包后可以直接解压并双击启动。想先了解产品，可打开免 Key 示例；复用任务与分享统计结果可使用新增的 AI 流程和分析报告。完整操作见 [示例、流程与报告](EXPERIENCE.md)。
+
+1. 从源码启动时，在项目目录运行 `npm ci`、`npm run dev`，打开 <http://127.0.0.1:8001>。生产方式为 `npm run build:all` 后 `npm start`。
 2. 点击“模型设置”，在五家独立配置卡片中选择一家，填入该厂商的 API Key 和模型 ID。
 3. 点击“保存并测试连接”。它会进行一次真实的小请求，验证响应是否符合 JSON 协议，可能产生少量费用。失败时会区分密钥、额度、权限、限流、超时和输出格式问题。
 4. 加载反馈示例，拖选需要处理的单元格，或明确切换“整张工作表”。当前范围显示实际行数、列与坐标。
@@ -81,6 +83,7 @@ providers.json          # DPAPI 密文、脱敏尾号、模型与验证状态
 workbooks/<uuid>.json    # 工作簿、数据版本
 workbooks/<uuid>.json.bak
 jobs/<uuid>.json         # 任务快照、批次进度和结果，方便失败重试
+workflows/<uuid>.json    # 已保存的流程定义；不自动携带工作簿或密钥
 ```
 
 加密绑定当前 Windows 用户。其他机器或 Windows 用户无法直接解密，迁移后重新填写 Key；加密不可用时失败并提示，不保存明文。密钥不写入 localStorage、sessionStorage、导出文件或日志。删除密钥后不保留旧密钥备份。工作簿和任务是本机 JSON 文件，备份时妥善保管。

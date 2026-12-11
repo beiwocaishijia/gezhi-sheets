@@ -14,14 +14,18 @@
 | `feature-text-to-table.png` | 实际文字转表的可编辑预览。 |
 | `feature-formula.png` | 实际公式修改预览；逐行试算得到 350 和 190。 |
 | `feature-preview.png` | 实际批量填列的完整修改预览。 |
+| `workflow-overview.png` | 免 Key 示例中实际运行的流程编辑器与字段映射。 |
+| `analysis-report.png` | 合成采购数据的实际分析报告，数值由程序计算。 |
 
-所有截图均使用合成数据。演示 AI 响应由 `serve.cjs` 固定模拟，不接入任何真实账户，不证明厂商联通、模型速度或准确率。生产入口不会导入该夹具。
+所有截图均使用合成数据。早期演示 AI 响应由 `serve.cjs` 固定模拟；流程与报告截图来自独立静态示例的预置响应。不接入任何真实账户，不证明厂商联通、模型速度或准确率。生产模型调用不会回退到这些模拟响应。
 
 ## 视觉方向
 
 采用墨蓝 `#101f31`、青绿 `#087f70` 和浅色底，强调字体层级、留白与真实产品画面。参考 [Microsoft Excel](https://www.microsoft.com/en-us/microsoft-365/excel)、[Airtable](https://www.airtable.com/) 的产品呈现，以及 [Twenty](https://github.com/twentyhq/twenty)、[Teable](https://github.com/teableio/teable) 的 README 信息组织。未使用这些公司的 Logo、截图或品牌素材作为成品。
 
 ## 重录截图
+
+新增的流程与报告截图可用 `npm run build:demo` 后执行 `node scripts/capture-experience.cjs` 生成。先安装 Playwright Chromium，或通过 `CE_LAB_TEST_CHROMIUM` 指定浏览器路径。脚本启动隔离的静态服务，保存桌面和手机检查图，不读取本机工作簿。
 
 ```powershell
 npm run build:app

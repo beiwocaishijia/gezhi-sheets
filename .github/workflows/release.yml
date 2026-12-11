@@ -1,0 +1,34 @@
+name: Windows release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build:all
+      - run: npx playwright install chromium --only-shell
+      - run: npm run test:browser
+      - run: node scripts/package-windows.cjs
+      - run: node scripts/smoke-package.cjs
+      - name: Publish versioned portable package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $version = node -p "require('./package.json').version"
+          if ($env:RELEASE_TAG -ne "v$version") { throw 'Tag must match package version' }
+          $assets = Get-ChildItem -LiteralPath release -File | Where-Object { $_.Extension -in '.zip', '.sha256' } | Select-Object -ExpandProperty FullName
+          gh release create $env:RELEASE_TAG @assets --verify-tag --title "格知 AI $env:RELEASE_TAG" --notes-file docs/RELEASE-NOTES.md

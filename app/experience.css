@@ -1,0 +1,457 @@
+.experience-bar {
+    min-height: 66px;
+    padding: 12px 26px;
+    background: #edf5f2;
+    border-bottom: 1px solid #dce9e3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+.experience-note strong {
+    display: block;
+    font-size: 14px;
+    color: #123b34;
+    letter-spacing: 0.15px;
+}
+.experience-note span {
+    display: block;
+    color: #56766c;
+    font-size: 11px;
+    margin-top: 3px;
+}
+.experience-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.experience-actions button {
+    background: #fff;
+    border: 1px solid #d5e5df;
+    padding: 8px 13px;
+    font-size: 12px;
+}
+.experience-actions a {
+    color: #087f70;
+    text-decoration: none;
+    padding: 8px;
+    font-weight: 600;
+    font-size: 12px;
+}
+#workspace {
+    height: calc(100dvh - 145px);
+}
+.scenario-list {
+    display: grid;
+    gap: 12px;
+}
+.scenario-list button {
+    display: grid;
+    gap: 8px;
+    text-align: left;
+    border: 1px solid var(--line);
+    padding: 20px;
+    background: #f6f9f8;
+}
+.scenario-list b {
+    color: var(--green);
+    font-size: 11px;
+}
+.scenario-list strong {
+    font-size: 19px;
+}
+.scenario-list span {
+    color: var(--muted);
+    font-size: 12px;
+}
+.demo-model-note {
+    grid-column: 1/-1;
+    font-size: 11px;
+    color: #56766c;
+    line-height: 1.7;
+}
+.demo-mode #preset-label {
+    display: none;
+}
+dialog.flow-dialog {
+    width: min(1120px, 96vw);
+}
+.flow-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 28px;
+}
+.flow-library {
+    border-right: 1px solid var(--line);
+    padding-right: 20px;
+}
+.flow-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 8px;
+    padding: 15px 12px;
+}
+.flow-item strong {
+    display: block;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.flow-item span {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+.flow-item.selected {
+    background: #e9f4ef;
+    color: #086959;
+}
+.flow-library > button {
+    width: 100%;
+    margin-top: 12px;
+}
+.flow-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.flow-heading .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--green);
+    font-weight: 650;
+}
+.flow-editor > label {
+    margin: 14px 0;
+}
+.flow-editor .help {
+    font-size: 11px;
+}
+.flow-steps {
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+}
+.flow-steps > li {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.flow-steps summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    background: #f7faf9;
+}
+.flow-steps summary b {
+    border-radius: 50%;
+    background: #dceee5;
+    color: #17664e;
+    font-size: 11px;
+    padding: 4px 9px;
+}
+.flow-steps summary span {
+    font-weight: 650;
+    flex: 1;
+}
+.flow-steps summary small {
+    color: var(--muted);
+    font-size: 10px;
+}
+.flow-step-body {
+    padding: 16px;
+}
+.flow-step-body label {
+    margin-bottom: 12px;
+}
+.flow-step-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    font-size: 11px;
+}
+.flow-editor-actions,
+.flow-run-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+.flow-run {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+.flow-mappings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+}
+.flow-mappings label {
+    padding: 10px;
+    background: #f5f8f7;
+    border-radius: 8px;
+}
+.flow-diff {
+    max-height: 310px;
+    overflow: auto;
+    margin: 16px 0;
+}
+.flow-diff table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+.flow-diff td,
+.flow-diff th {
+    padding: 9px;
+    border: 1px solid var(--line);
+    text-align: left;
+    min-width: 120px;
+    max-width: 320px;
+    overflow-wrap: anywhere;
+}
+.flow-diff th {
+    position: sticky;
+    top: 0;
+    background: #f4f8f8;
+}
+.flow-preview > button {
+    margin: 8px 8px 8px 0;
+}
+.flow-preview ol {
+    padding-left: 22px;
+    font-size: 12px;
+    line-height: 2;
+}
+.report-dialog {
+    width: min(1180px, 96vw) !important;
+}
+.report-dialog .dialog-body {
+    background: #f4f7f8;
+    padding: 18px;
+}
+.report-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.report-toolbar span {
+    flex: 1;
+    color: var(--muted);
+    font-size: 11px;
+}
+.report-paper {
+    padding: 28px;
+    background: #fff;
+    border-radius: 12px;
+}
+.report-paper h1 {
+    font-size: 28px;
+    margin: 14px 0 10px;
+    letter-spacing: -0.5px;
+}
+.report-brand {
+    font-size: 12px;
+    font-weight: 650;
+    color: #087f70;
+}
+.report-meta {
+    font-size: 11px;
+    color: #667d89;
+}
+.report-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 24px 0;
+}
+.report-metric {
+    padding: 18px;
+    background: #f3f8f7;
+    border-radius: 10px;
+}
+.report-metric span {
+    font-size: 11px;
+    color: #667d89;
+}
+.report-metric strong {
+    display: block;
+    font-size: 30px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.report-chart svg {
+    width: 100%;
+    height: auto;
+}
+.report-paper h2 {
+    font-size: 16px;
+    margin: 24px 0 12px;
+}
+.report-paper ul {
+    font-size: 12px;
+    line-height: 1.9;
+    padding-left: 20px;
+}
+.report-table {
+    overflow: auto;
+}
+.report-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.report-table td,
+.report-table th {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #e1e9ec;
+}
+.report-table th {
+    background: #f4f8f8;
+}
+.report-source {
+    padding: 16px;
+    background: #f4f8f8;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+.report-mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 18px 0;
+}
+.report-mini-metrics > div {
+    background: #edf5f2;
+    padding: 12px;
+    border-radius: 8px;
+}
+.report-mini-metrics span {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+}
+.report-mini-metrics strong {
+    display: block;
+    font-size: 23px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+.report-result {
+    padding-top: 20px;
+}
+.report-result > .primary {
+    width: 100%;
+    margin-bottom: 10px;
+}
+@media (max-width: 1050px) {
+    .experience-bar {
+        padding: 12px 18px;
+    }
+    .experience-note span {
+        max-width: 340px;
+    }
+    .experience-actions {
+        gap: 4px;
+    }
+    .flow-layout {
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 18px;
+    }
+}
+@media (max-width: 760px) {
+    .experience-bar {
+        align-items: flex-start;
+        gap: 10px;
+        flex-direction: column;
+        padding: 10px 14px;
+        min-height: 108px;
+    }
+    #workspace {
+        height: calc(100dvh - 178px);
+    }
+    .experience-actions button,
+    .experience-actions a {
+        font-size: 10px;
+        padding: 7px 9px;
+    }
+    .flow-layout {
+        grid-template-columns: 1fr;
+    }
+    .flow-library {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 0 0 12px;
+    }
+    .flow-library .flow-item {
+        padding: 8px;
+        margin: 0;
+    }
+    .flow-library > button {
+        width: auto;
+    }
+    .flow-mappings {
+        grid-template-columns: 1fr;
+    }
+    .report-paper {
+        padding: 16px;
+    }
+    .report-paper h1 {
+        font-size: 22px;
+    }
+    .report-metrics {
+        grid-template-columns: 1fr;
+    }
+    .report-metric {
+        padding: 12px;
+    }
+    .report-metric strong {
+        font-size: 25px;
+    }
+    .report-toolbar span {
+        flex-basis: 100%;
+    }
+    .flow-dialog > .dialog-body {
+        padding: 14px;
+    }
+    .report-chart {
+        overflow: auto;
+    }
+    .report-chart svg {
+        min-width: 540px;
+    }
+    .demo-mode .experience-bar {
+        min-height: 118px;
+    }
+    .demo-mode #workspace {
+        height: calc(100dvh - 188px);
+    }
+}
+
+.flow-layout > * {
+    min-width: 0;
+}
+.flow-dialog input,
+.flow-dialog select,
+.flow-dialog textarea {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+}
+.flow-steps summary span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}

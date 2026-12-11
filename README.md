@@ -12,13 +12,21 @@
 
 选中数据，说出需求。让 AI 提取、整理和计算，再由你确认写入。
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-087f70?style=flat-square)](LICENSE) [![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-101f31?style=flat-square)](package.json) [![Models](https://img.shields.io/badge/模型接入-5_家-087f70?style=flat-square)](#模型由你选择) [![Tests](https://img.shields.io/badge/tests-144_passed-101f31?style=flat-square)](docs/VALIDATION.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-087f70?style=flat-square)](LICENSE) [![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-101f31?style=flat-square)](package.json) [![Models](https://img.shields.io/badge/模型接入-5_家-087f70?style=flat-square)](#模型由你选择) [![Checks](https://github.com/beiwocaishijia/gezhi-sheets/actions/workflows/ci.yml/badge.svg)](https://github.com/beiwocaishijia/gezhi-sheets/actions/workflows/ci.yml)
 
-[看它如何工作](#看它如何工作) · [六类能力](#从零散信息到可用数据) · [快速开始](#快速开始) · [使用文档](docs/USER-GUIDE.md)
+[先体验一下](#先体验再接入模型) · [Windows 下载](https://github.com/beiwocaishijia/gezhi-sheets/releases) · [保存 AI 流程](#保存一次下次复用) · [分析报告](#从一张明细到一份报告) · [快速开始](#快速开始)
 
 </div>
 
 <br>
+
+## 先体验，再接入模型
+
+**客户反馈、文字订单、采购分析，三个场景就能上手。** 无需注册或 API Key，跟着示例完成预览、写入、撤销和报告导出。
+
+示例使用明确标注的固定响应，表格操作和统计计算真实运行；数据只保存在当前浏览器。在线示例由仓库的 [Pages 工作流](https://github.com/beiwocaishijia/gezhi-sheets/actions/workflows/pages.yml) 发布，地址为 [beiwocaishijia.github.io/gezhi-sheets](https://beiwocaishijia.github.io/gezhi-sheets/)。首次发布前，可运行 `npm run build:demo` 和 `npm run preview:demo`，打开 <http://127.0.0.1:8005/gezhi-sheets/>。
+
+需要处理自己的表格时，使用 Windows 本地版并配置模型。工作簿和流程保存在本机，API Key 使用 Windows DPAPI 加密。
 
 ## 看它如何工作
 
@@ -35,6 +43,26 @@
 ![实际页面操作录制：选中三条反馈，生成预览，应用新列，再撤销恢复](docs/assets/demo.gif)
 
 <p align="center"><sub>真实页面交互录制，使用固定模拟响应；不代表真实模型的速度、准确率或联通状态。</sub></p>
+
+## 保存一次，下次复用
+
+把“提取需求 → 标记待跟进”或“计算金额 → 汇总供应商”保存为自己的 AI 流程。下次换一份表，映射好字段就可以继续使用。
+
+- 最多 8 个步骤，支持修改要求、输出字段、写入位置和步骤顺序。
+- 先用 3 行试跑，再生成完整预览；全部步骤确认后一次应用、一次撤销。
+- 模板保存在本机，也能导入导出 JSON；不自动携带工作簿和密钥。
+
+![实际示例中的 AI 流程编辑器，支持多步处理与字段映射](docs/assets/workflow-overview.png)
+
+## 从一张明细，到一份报告
+
+说一句 **“按供应商汇总采购金额，列出前五名，生成报告”**。模型负责理解要求，程序负责精确计算，报告同时给出指标、图表、结论和计算规则。
+
+顶部总额统计所有符合条件的记录，不把前五名当成全体；缺失数字不补成零。报告注明数据范围和版本，可导出 **PNG** 分享，也可导出包含完整结果表的 **离线 HTML**。
+
+![采购示例的分析报告：程序计算指标与图表，支持图片和离线网页导出](docs/assets/analysis-report.png)
+
+<p align="center"><sub>以上为实际运行页面，使用合成采购数据及固定查询规划；报告数值由程序计算。</sub></p>
 
 ## 从零散信息，到可用数据
 
@@ -105,6 +133,14 @@ API Key 在本机通过 **Windows DPAPI** 加密保存，重启后可继续使�
 
 ## 快速开始
 
+### Windows：解压，双击，开始
+
+在 [Releases](https://github.com/beiwocaishijia/gezhi-sheets/releases) 下载 `Gezhi-AI-<版本>-windows-x64.zip`，完整解压后双击 **启动格知 AI.cmd**。运行环境已包含，无需安装 Node.js 或 npm。退出后台服务时双击 **停止格知 AI.cmd**。
+
+便携包仅支持 Windows x64，目前未签名。升级前停止旧服务并替换程序目录，本机工作簿与加密密钥会保留。下载资产以成功完成的 Release 为准。
+
+### 从源码运行
+
 需要 **Windows + Node.js 22.13 或更新版本**。这是本机工作台，首版不包含账号系统和多人协作。
 
 ```powershell
@@ -126,7 +162,7 @@ npm run dev
 <summary><strong>生产启动与开发检查</strong></summary>
 
 ```powershell
-npm run build:app
+npm run build:all
 npm start
 
 npm run test:component
@@ -136,7 +172,7 @@ npm run test:browser
 npm run lint
 ```
 
-现有验证共 **144 项通过**：98 项组件回归（包含原有 93 项）、37 项后端与适配测试、9 项浏览器流程测试。详见 [验收记录](docs/VALIDATION.md)。
+自动化覆盖组件回归、后端与五家适配器、浏览器流程及 Windows 便携包独立运行。当前验证结果和真实厂商状态见 [验收记录](docs/VALIDATION.md)。
 
 </details>
 
@@ -164,6 +200,7 @@ npm run lint
 
 | 文档 | 内容 |
 | --- | --- |
+| [示例、流程与报告](docs/EXPERIENCE.md) | 免 Key 体验、Windows 便携包、流程复用、图表导出与发布 |
 | [使用与开发说明](docs/USER-GUIDE.md) | 六类任务、模型配置、文件兼容、保存恢复、接口 |
 | [验收记录](docs/VALIDATION.md) | 回归覆盖范围与五家真实连接状态 |
 | [组件扩展](docs/COMPONENT-EXTENSIONS.md) | 事务撤销、显式文本与公式修复 |

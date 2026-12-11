@@ -1,5 +1,7 @@
 .idea
 /app-dist/
+/demo-dist/
+/release/
 /coverage/
 /test-results/
 /playwright-report/

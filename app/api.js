@@ -1,4 +1,7 @@
+export const DEMO = typeof __GEZHI_DEMO__ !== 'undefined' && __GEZHI_DEMO__;
+const demoReady = typeof __GEZHI_DEMO__ !== 'undefined' && __GEZHI_DEMO__ ? import('./demo-api.js') : null;
 export async function api(path, method = 'GET', body) {
+    if (demoReady) return (await demoReady).demoApi(path, method, body);
     let response;
     try {
         response = await fetch('/api' + path, {
@@ -17,4 +20,31 @@ export async function api(path, method = 'GET', body) {
         throw error;
     }
     return data;
+}
+export function subscribeJob(id, onMessage, onError) {
+    if (demoReady) {
+        let closed = false,
+            subscription;
+        demoReady
+            .then((d) => {
+                if (!closed) subscription = d.demoSubscribe(id, onMessage, onError);
+            })
+            .catch(onError);
+        return {
+            close() {
+                closed = true;
+                subscription?.close();
+            },
+        };
+    }
+    const stream = new EventSource('/api/ai/jobs/' + id + '/events');
+    stream.onmessage = (event) => {
+        try {
+            onMessage(JSON.parse(event.data));
+        } catch (e) {
+            onError(e);
+        }
+    };
+    stream.onerror = onError;
+    return stream;
 }

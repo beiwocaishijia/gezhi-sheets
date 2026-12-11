@@ -4,7 +4,7 @@ import globals from 'globals';
 export default [
     js.configs.recommended,
     {
-        ignores: ['dist/**', 'app-dist/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'coverage/**'],
+        ignores: ['dist/**', 'app-dist/**', 'demo-dist/**', 'release/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'coverage/**'],
     },
     {
         files: ['**/*.{js,mjs,cjs}'],
@@ -16,6 +16,7 @@ export default [
                 ...globals.node,
                 ...globals.es2022,
                 jspreadsheet: 'readonly',
+                __GEZHI_DEMO__: 'readonly',
             },
         },
         rules: {

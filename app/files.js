@@ -1,11 +1,10 @@
 import ExcelJS from 'exceljs';
 import Papa from 'papaparse';
 import formulas from '../shared/formula.cjs';
+import workbooks from '../shared/workbooks.cjs';
 const { literal, textValue, parseFormula, evaluateFormula, address } = formulas;
 const nonempty = (row) => row.some((v) => textValue(v) !== '' && v !== null && v !== undefined);
-export function newSheet(name = '工作表 1', columns = ['内容', '备注'], data = [['', '']]) {
-    return { id: crypto.randomUUID(), name, columns: columns.map((title) => ({ title, width: 180 })), data, style: {}, mergeCells: {}, readOnlyCells: [] };
-}
+export const newSheet = workbooks.newSheet;
 export function newBook(name = '未命名工作簿', sheets = [newSheet()]) {
     return { id: crypto.randomUUID(), name, revision: 0, sheets, activeSheetId: sheets[0].id };
 }
